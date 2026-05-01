@@ -1,6 +1,7 @@
 import os
 import requests
 import threading
+import asyncio
 from flask import Flask
 from dotenv import load_dotenv
 from telegram import Update
@@ -81,7 +82,12 @@ def main():
     server_thread.start()
 
     print("Bot is running and listening for #update messages...")
-    
+    # Fix for Render (Python 3.10+ event loop requirement)
+    try:
+        loop = asyncio.get_event_loop()
+    except RuntimeError:
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
     # Start the bot
     application.run_polling(allowed_updates=Update.ALL_TYPES)
 
